@@ -1,0 +1,11 @@
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),{spawn}=require('child_process');
+const D=__dirname,mode=process.argv[2];
+(async()=>{let ff;const srv=http.createServer((q,s)=>{if(q.method=='POST'){const c=[];q.on('data',d=>c.push(d));q.on('end',()=>{const b=Buffer.concat(c);const e=()=>s.end('ok');ff.stdin.write(b)?e():ff.stdin.once('drain',e);});return;}
+ const f=q.url.startsWith('/node_modules/')?path.join(D,q.url.split('?')[0]):path.join(D,'src',q.url=='/'?'index.html':q.url.split('?')[0]);fs.readFile(f,(e,b)=>{s.setHeader('content-type',f.endsWith('js')?'text/javascript':'text/html');s.end(b||'');});});
+ await new Promise(r=>srv.listen(0,r));const u='http://127.0.0.1:'+srv.address().port+'/';
+ const br=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await br.newPage({viewport:{width:300,height:500}});p.on('console',m=>console.log(m.text().slice(0,900)));p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,600)));
+ await p.goto(u);await p.waitForFunction('window.ready',null,{timeout:60000});
+ if(mode=='stills'){const ts=process.argv[4].split(',').map(Number);let i=0;for(const t of ts){const t0=Date.now();await p.evaluate(t=>{for(let k=24;k>=0;k--)draw(t-k/30);},t);const d=await p.evaluate(()=>document.querySelector('canvas').toDataURL('image/png'));fs.writeFileSync(path.join(process.argv[3],`s${String(i++).padStart(2,'0')}.png`),Buffer.from(d.split(',')[1],'base64'));if(i<4)console.log(t,Date.now()-t0,'ms');}}
+ else{const[a,b,out]=[+process.argv[3],+process.argv[4],process.argv[5]];ff=spawn('ffmpeg',['-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','270x480','-r','30','-i','-','-vf','vflip,scale=1080:1920:flags=neighbor,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','25','-maxrate','9M','-bufsize','18M','-tune','animation','-g','60',out+'.tmp.mp4'],{stdio:['pipe','inherit','inherit']});
+  await p.evaluate(([a,b,u])=>run(a,b,u),[a,b,u+'f']);ff.stdin.end();const c=await new Promise(r=>ff.on('exit',r));if(c==0)fs.renameSync(out+'.tmp.mp4',out);console.log('done',out,c);}
+ await br.close();srv.close();process.exit(0);})();
