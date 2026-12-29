@@ -31,6 +31,7 @@ Images fixes, pour tester sans tout calculer (temps en secondes) :
 | `src/main.js` | décors, placements, chorégraphie (`cho`), caméras (`shots`), effets |
 | `render.cjs` | Chromium sans fenêtre -> images brutes -> FFmpeg |
 | `composition.py` | musique originale, entièrement synthétisée (numpy, scipy, soundfile) |
+| `batterie.py` | ajoute kick et percussions hard groove par-dessus une instru |
 | `musique.py` | remontage de la musique d'une vidéo source |
 
 ## Modifier
@@ -39,10 +40,20 @@ Images fixes, pour tester sans tout calculer (temps en secondes) :
 - Intensité hallucinante : variable `trip` dans `main.js` (0 = normal, 1 = maximum).
 
 ## Musique
-`build.sh` utilise `musique.flac` si le fichier est présent, sinon il génère `composition.flac` avec `composition.py`
-(`pip install numpy scipy soundfile`).
+| Piste | Contenu |
+|---|---|
+| `musique-groove.flac` | instru d'origine + batterie hard groove (utilisée par défaut) |
+| `musique.flac` | instru d'origine prolongée, sans batterie |
+| `composition.flac` | musique originale générée par `composition.py` |
 
-`musique.flac` est remontée à partir d'une vidéo dont l'auteur et les droits ne sont pas connus : à vérifier avant toute réutilisation.
+    bash build.sh                          # version groove
+    SON=musique.flac bash build.sh         # sans batterie
+    python3 composition.py && SON=composition.flac bash build.sh
+    python3 batterie.py musique.flac musique-groove.flac 0.8   # changer le dosage
+
+Les scripts Python demandent `pip install numpy scipy soundfile`.
+
+`musique.flac` (et donc `musique-groove.flac`) est remontée à partir d'une vidéo dont l'auteur et les droits ne sont pas connus : à vérifier avant toute réutilisation.
 Pour le recréer : `python3 musique.py video_source.mp4`.
 
 ## Attention

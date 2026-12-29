@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Usage : bash build.sh [images=2820] ; 2 processus de rendu en parallele
+# Usage : [SON=musique.flac] bash build.sh [images=2820] ; 2 processus de rendu en parallele
 set -euo pipefail
 cd "$(dirname "$0")"; N=${1:-2820}; M=$((N/2)); mkdir -p out
-SON=${SON:-musique.flac}
+SON=${SON:-musique-groove.flac}
+[ -f "$SON" ] || SON=musique.flac
 [ -f "$SON" ] || { SON=composition.flac; [ -f "$SON" ] || python3 composition.py; }
 echo "Musique : $SON"
 node render.cjs r 0 $M out/a.mp4 & A=$!
